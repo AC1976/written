@@ -1,0 +1,5 @@
+\ProvidesFile{leidraad.dbx}[2026/12/22 Custom Leidraad datamodel]
+
+% annotator is already a built-in biblatex name field; only ecli is new.
+\DeclareDatamodelFields[type=field, datatype=literal]{ecli}
+\DeclareDatamodelEntryfields[jurisdiction]{ecli}

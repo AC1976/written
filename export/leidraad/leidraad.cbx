@@ -1,0 +1,71 @@
+\ProvidesFile{leidraad.cbx}[2026/12/22 Custom Leidraad citation style]
+\RequireCitationStyle{authoryear}
+
+% Print full Dutch month names in dates (e.g., 16 juli 2020)
+\ExecuteBibliographyOptions{
+  date=long,
+  autocite=footnote
+}
+
+% --- Jurisprudence Footnote Formatting ---
+\newbibmacro*{cite:jurisdiction}{%
+  \printlist{institution}%
+  \iffieldundef{institution}{\printfield{institution}}{}%
+  \setunit{\addspace}%
+  \printdate%
+  \iffieldundef{number}{}{\setunit{\addcomma\space}\printfield{number}}%
+  \iffieldundef{ecli}{}{\setunit{\addcomma\space}\printfield{ecli}}%
+  \iffieldundef{shorttitle}{}{\setunit{\addspace}\printtext[parens]{\printfield[emph]{shorttitle}}}%
+  \iffieldundef{journaltitle}{}{%
+    \setunit{\addcomma\space}%
+    \printfield[emph]{journaltitle}\addspace\printfield{volume}\addslash\printfield{pages}%
+  }%
+  \ifnameundef{annotator}{}{%
+    \setunit{\addcomma\space}\printtext{m.nt.}\addspace\printnames{annotator}%
+  }%
+}
+
+% --- Legislation & EU Directives Footnote Formatting ---
+\newbibmacro*{cite:legislation}{%
+  \iffieldundef{shorttitle}
+    {\printfield{title}}
+    {\printfield{shorttitle}}%
+  \iffieldundef{journaltitle}{}{%
+    \setunit{\addspace}\printtext[parens]{%
+      \printfield[emph]{journaltitle}\addspace\printfield{volume}\addcomma\space\printfield{pages}%
+    }%
+  }%
+}
+
+% --- Proposals / Kamerstukken / COM-documents Footnote Formatting ---
+\newbibmacro*{cite:report}{%
+  \iffieldequalstr{entrysubtype}{kamerstuk}{%
+    \printfield[emph]{type}\addspace\printfield{number}%
+  }{%
+    \iffieldequalstr{entrysubtype}{eu-com}{%
+      \printfield{number}%
+      \iffieldundef{shorttitle}{}{\setunit{\addspace}\printtext[parens]{\printfield{shorttitle}}}%
+    }{%
+      % Fallback for standalone reports (author-year)
+      \usebibmacro{cite}%
+    }%
+  }%
+}
+
+% --- Main Footnote Dispatcher ---
+\DeclareCiteCommand{\footcite}[\mkbibfootnote]
+  {\usebibmacro{prenote}}
+  {\usebibmacro{citeindex}%
+   \ifentrytype{jurisdiction}
+     {\usebibmacro{cite:jurisdiction}}
+     {\ifentrytype{legislation}
+        {\usebibmacro{cite:legislation}}
+        {\ifentrytype{report}
+           {\usebibmacro{cite:report}}
+           {\usebibmacro{cite}}}}}%
+  {\multicitedelim}
+  {\usebibmacro{postnote}}
+
+% Pandoc writes \autocite. With autocite=footnote that would call \smartcite and
+% bypass the dispatcher above, so send \autocite and \autocites to \footcite.
+\DeclareAutoCiteCommand{footnote}[l]{\footcite}{\footcites}

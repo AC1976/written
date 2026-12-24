@@ -1,0 +1,115 @@
+\ProvidesFile{leidraad.bbx}[2026/12/22 Custom Leidraad bibliography style]
+\RequireBibliographyStyle{authoryear}
+
+% --- Formatting Rules (Leidraad) ---
+\ExecuteBibliographyOptions{
+  giveninits=true,
+  terseinits=true,
+  useprefix=false,
+  maxbibnames=3,
+  minbibnames=1,
+  maxcitenames=3,
+  mincitenames=1,
+  uniquename=init,
+  uniquelist=false,
+  dashed=false
+}
+
+% No spaces between initials (J.A. instead of J. A.)
+\renewrobustcmd*{\bibinitdelim}{}
+
+% Dutch localization overrides
+\DefineBibliographyStrings{dutch}{
+  andothers = {e\adddot a\adddot},
+  editor    = {red\adddot},
+  editors   = {red\adddot},
+  page      = {p\adddot},
+  pages     = {p\adddot}
+}
+
+% Use '&' instead of 'en' between authors
+\renewcommand*{\finalnamedelim}{\addspace\&\space}
+
+% Name format in Literatuurlijst: Vries, J.A. de
+\DeclareNameFormat{sortname}{%
+  \nameparts{#1}%
+  \usebibmacro{name:family-given}
+    {\namepartfamily}
+    {\namepartgiveni}
+    {\namepartprefix}
+    {\namepartsuffix}%
+  \usebibmacro{name:andothers}%
+}
+
+% Bold Lemma macro: **De Vries 2024**
+\newbibmacro*{leidraad:lemma}{%
+  \printtext[bold]{%
+    \begingroup
+      \booltrue{useprefix}% capitalize prefix at start of lemma
+      \DeclareNameAlias{default}{labelname}%
+      \ifnameundef{labelname}
+        {\printfield{shorttitle}}
+        {\printnames{labelname}}%
+    \endgroup
+    \setunit{\addspace}%
+    \printlabeldateextra
+  }%
+  \newunit\newblock
+}
+
+% --- @article Driver ---
+\DeclareBibliographyDriver{article}{%
+  \usebibmacro{bibindex}%
+  \usebibmacro{begentry}%
+  \usebibmacro{leidraad:lemma}%
+  \usebibmacro{author/translator+others}%
+  \setunit{\printdelim{nametitledelim}}\newblock
+  \printfield[quotes]{title}%
+  \newunit\newblock
+  \printfield[emph]{shortjournal}%
+  \iffieldundef{shortjournal}{\printfield[emph]{journaltitle}}{}%
+  \setunit{\addspace}%
+  \printfield{year}%
+  \iffieldundef{number}{}{\printtext[parens]{\printfield{number}}}%
+  \setunit{\addcomma\space}%
+  \printfield{pages}%
+  \usebibmacro{finentry}%
+}
+
+% --- @book Driver ---
+\DeclareBibliographyDriver{book}{%
+  \usebibmacro{bibindex}%
+  \usebibmacro{begentry}%
+  \usebibmacro{leidraad:lemma}%
+  \usebibmacro{author/editor+others/translator+others}%
+  \setunit{\printdelim{nametitledelim}}\newblock
+  \printfield[emph]{title}%
+  \newunit\newblock
+  \printlist{location}%
+  \setunit{\addcolon\space}%
+  \printlist{publisher}%
+  \setunit{\addspace}%
+  \printfield{year}%
+  \usebibmacro{finentry}%
+}
+
+% --- @report Driver (for standalone policy reports / advisories in Literatuurlijst) ---
+\DeclareBibliographyDriver{report}{%
+  \usebibmacro{bibindex}%
+  \usebibmacro{begentry}%
+  \usebibmacro{leidraad:lemma}%
+  \usebibmacro{author}%
+  \setunit{\printdelim{nametitledelim}}\newblock
+  \printfield[emph]{title}%
+  \newunit\newblock
+  \printfield{type}%
+  \setunit{\addspace}%
+  \printfield{number}%
+  \setunit{\addcomma\space}%
+  \printlist{location}%
+  \setunit{\addcolon\space}%
+  \printlist{institution}%
+  \setunit{\addspace}%
+  \printfield{year}%
+  \usebibmacro{finentry}%
+}
